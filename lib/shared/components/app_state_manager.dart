@@ -49,6 +49,23 @@ class AppStateManager extends ChangeNotifier {
   int _activeSessionSeconds = 0;
   final Set<String> _inFlightRewardLocks = {};
 
+  /// Quiet auto-backup to the parent's own Google Drive. After progress or
+  /// settings change, one upload is scheduled once things settle; bursts of
+  /// changes coalesce into a single upload and uploads are throttled. Never
+  /// blocks play, failures are swallowed (retried on the next change, never
+  /// in a loop), and nothing happens without a linked Google account.
+  Timer? _autoBackupTimer;
+  DateTime? _lastAutoBackupAt;
+  bool _restoreInProgress = false;
+
+  /// How long after the last change the quiet backup fires.
+  @visibleForTesting
+  static Duration autoBackupDebounce = const Duration(seconds: 45);
+
+  /// Minimum gap between two quiet uploads.
+  @visibleForTesting
+  static Duration autoBackupMinInterval = const Duration(minutes: 2);
+
   /// Fires every time the child earns stars. StarRewardHost plays the celebration.
   final ValueNotifier<StarRewardEvent?> starRewards =
       ValueNotifier<StarRewardEvent?>(null);
@@ -819,6 +836,8 @@ class AppStateManager extends ChangeNotifier {
 
   /// Returns null on success, otherwise a message in Arabic.
   Future<String?> restoreFromBackupJson(String text) async {
+    // Freshly restored state must not be uploaded straight back to Drive.
+    _restoreInProgress = true;
     try {
       final Map<String, dynamic> data =
           jsonDecode(text) as Map<String, dynamic>;
@@ -852,6 +871,8 @@ class AppStateManager extends ChangeNotifier {
       return null;
     } catch (_) {
       return 'ملف النسخة الاحتياطية تالف أو من إصدار غير مدعوم.';
+    } finally {
+      _restoreInProgress = false;
     }
   }
 
@@ -979,7 +1000,29 @@ class AppStateManager extends ChangeNotifier {
           await GoogleAccountService.instance.signInSilently();
       if (who == null) return;
       await GoogleAccountService.instance.uploadBackup(who, exportBackupJson());
+      _lastAutoBackupAt = DateTime.now();
     } catch (_) {}
+  }
+
+  /// Schedules a quiet Drive backup once progress changes settle. Called
+  /// after every account save; harmless no-op without a linked account, and
+  /// skipped while a restore is running so restored data is not re-uploaded.
+  void _scheduleAutoBackup() {
+    if (_isDisposed || _restoreInProgress) return;
+    if (linkedGoogleEmail == null || currentAccount == null) return;
+    if (AppNetworkPolicyGuard.isOfflineOnlyModeActive) return;
+    _autoBackupTimer?.cancel();
+    Duration delay = autoBackupDebounce;
+    final DateTime? last = _lastAutoBackupAt;
+    if (last != null) {
+      final Duration since = DateTime.now().difference(last);
+      if (since < autoBackupMinInterval) {
+        delay = autoBackupMinInterval - since;
+      }
+    }
+    _autoBackupTimer = Timer(delay, () {
+      unawaited(backupToGoogleQuietly());
+    });
   }
 
   Future<void> reopenOnboardingIntro() async {
@@ -990,6 +1033,7 @@ class AppStateManager extends ChangeNotifier {
 
   Future<void> _saveAccounts() async {
     await accountRepository.persistAllAccounts(_accounts);
+    _scheduleAutoBackup();
   }
 
   Future<void> _saveVideos() async {
@@ -3345,6 +3389,7 @@ class AppStateManager extends ChangeNotifier {
     _isDisposed = true;
     _screenTimeTimer?.cancel();
     _remoteLockTimer?.cancel();
+    _autoBackupTimer?.cancel();
     super.dispose();
   }
 }

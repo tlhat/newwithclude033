@@ -32,6 +32,7 @@ void main() {
     );
     SharedPreferences.setMockInitialValues({});
     final app = AppStateManager(await SharedPreferences.getInstance());
+    addTearDown(app.dispose);
     app.isInitialized = true;
     await tester.pumpWidget(ListenableBuilder(
         listenable: app,
