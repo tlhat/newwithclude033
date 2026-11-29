@@ -812,6 +812,24 @@ class AppStateManager extends ChangeNotifier {
   /// Email of the Google account used for the backup (null = not linked).
   String? get linkedGoogleEmail => _prefs.getString('linked_google_email');
 
+  /// True only when [who] is the Google account already linked to this
+  /// family. Only that account may receive the family export or replace it:
+  /// a different Google account signed in on the same phone is refused
+  /// before any upload or download, so the family data never lands in, or
+  /// gets overwritten by, another account's Drive.
+  bool isLinkedGoogleIdentity(GoogleIdentity who) {
+    final String? linked = linkedGoogleEmail;
+    if (linked == null) return false;
+    return linked.trim().toLowerCase() == who.email.trim().toLowerCase();
+  }
+
+  /// Shown when the Google account signed in on this phone is not the one
+  /// linked to the family.
+  String _differentGoogleAccountMessage(String linkedEmail) =>
+      'الحساب اللي دخلت بيه جوجل مختلف عن الحساب المربوط بالأسرة '
+      '($linkedEmail). اضغط مطول على «نسخة احتياطية على جوجل» وافصل '
+      'الحساب الأول لو عايز تربطه بحساب تاني.';
+
   /// Everything needed to rebuild the family on a new phone. The demo account
   /// is never included.
   String exportBackupJson() {
@@ -885,6 +903,11 @@ class AppStateManager extends ChangeNotifier {
     try {
       final GoogleIdentity? who = await GoogleAccountService.instance.signIn();
       if (who == null) return 'اتلغى الدخول بجوجل.';
+      // Never let another Google account's backup replace this family.
+      final String? linked = linkedGoogleEmail;
+      if (linked != null && !isLinkedGoogleIdentity(who)) {
+        return _differentGoogleAccountMessage(linked);
+      }
       final String? text =
           await GoogleAccountService.instance.downloadBackup(who);
       if (text == null) {
@@ -907,6 +930,11 @@ class AppStateManager extends ChangeNotifier {
     try {
       final GoogleIdentity? who = await GoogleAccountService.instance.signIn();
       if (who == null) return 'اتلغى الدخول بجوجل.';
+      // The export only goes to the account already linked to this family.
+      final String? linked = linkedGoogleEmail;
+      if (linked != null && !isLinkedGoogleIdentity(who)) {
+        return _differentGoogleAccountMessage(linked);
+      }
       await GoogleAccountService.instance
           .uploadBackup(who, exportBackupJson());
       await _prefs.setString('linked_google_email', who.email);
@@ -969,6 +997,11 @@ class AppStateManager extends ChangeNotifier {
     try {
       final GoogleIdentity? who = await GoogleAccountService.instance.signIn();
       if (who == null) return 'اتلغى الدخول بجوجل.';
+      // A phone already linked to a family only works with that account.
+      final String? linked = linkedGoogleEmail;
+      if (linked != null && !isLinkedGoogleIdentity(who)) {
+        return _differentGoogleAccountMessage(linked);
+      }
       final bool hasLocalFamily = onboardingCompleted && currentAccount != null;
       if (hasLocalFamily) {
         await GoogleAccountService.instance
@@ -999,6 +1032,11 @@ class AppStateManager extends ChangeNotifier {
       final GoogleIdentity? who =
           await GoogleAccountService.instance.signInSilently();
       if (who == null) return;
+      // Silent sign-in can resolve to a different Google account than the one
+      // linked to the family (account switched on the phone). Uploading then
+      // would hand the family export to the wrong account, so stay quiet and
+      // skip: the next change retries once the linked account signs in.
+      if (!isLinkedGoogleIdentity(who)) return;
       await GoogleAccountService.instance.uploadBackup(who, exportBackupJson());
       _lastAutoBackupAt = DateTime.now();
     } catch (_) {}
@@ -1929,7 +1967,7 @@ class AppStateManager extends ChangeNotifier {
     try {
       final GoogleIdentity? who =
           await GoogleAccountService.instance.signInSilently();
-      if (who == null) return;
+      if (who == null || !isLinkedGoogleIdentity(who)) return;
       final String? text = await GoogleAccountService.instance
           .downloadBackup(who, kRemoteLockFile);
       if (text == null) return;
@@ -1957,7 +1995,7 @@ class AppStateManager extends ChangeNotifier {
     try {
       final GoogleIdentity? who =
           await GoogleAccountService.instance.signInSilently();
-      if (who == null) return;
+      if (who == null || !isLinkedGoogleIdentity(who)) return;
       await GoogleAccountService.instance.uploadBackup(
           who,
           jsonEncode({
