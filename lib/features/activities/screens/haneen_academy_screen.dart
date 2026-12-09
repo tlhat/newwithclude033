@@ -1156,6 +1156,8 @@ class _HaneenAcademyScreenState extends State<HaneenAcademyScreen> {
                 padding: const EdgeInsets.only(bottom: 10),
                 child: SmoothFreeTrialStatusBanner(account: account),
               ),
+              const _ArabicLettersVideoBanner(),
+              const SizedBox(height: 14),
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
@@ -1587,6 +1589,77 @@ class _EnglishLettersVideoBanner extends StatelessWidget {
                         'قسم لوحده: ١٩ حرف، فيديو قصير لكل حرف',
                         style: TextStyle(
                             fontSize: 12, color: Color(0xFFCFFAFE)),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.play_circle_fill_rounded,
+                    color: Colors.white, size: 30),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+
+/// Entry to the Arabic-letters video section ("حروف عربي").
+///
+/// It sits first in the academy because it is the app's own alphabet: 28
+/// clips, one per letter. The English letters keep their own separate card.
+class _ArabicLettersVideoBanner extends StatelessWidget {
+  const _ArabicLettersVideoBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          key: const ValueKey<String>('arabic_letters_banner'),
+          borderRadius: BorderRadius.circular(20),
+          onTap: () {
+            CalmVoiceService.instance.stopSpeaking();
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const ArabicLettersSectionScreen(),
+              ),
+            );
+          },
+          child: Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFF9A3412), Color(0xFF7C2D12)],
+              ),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                  color: const Color(0xFFFB923C).withOpacity(0.7)),
+            ),
+            child: Row(
+              children: [
+                const Text('\u{1F524}', style: TextStyle(fontSize: 30)),
+                const SizedBox(width: 10),
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'حروف عربي بالفيديو',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
+                      SizedBox(height: 3),
+                      Text(
+                        'الـ٢٨ حرف كلهم: اسم الحرف وكلمته بصوت مصري',
+                        style: TextStyle(
+                            fontSize: 12, color: Color(0xFFFFEDD5)),
                       ),
                     ],
                   ),
