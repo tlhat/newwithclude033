@@ -37,7 +37,14 @@ class EnglishLettersSectionScreen extends StatelessWidget {
               const Expanded(
                 child: Text(
                   screenTitle,
-                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+                  // The app bar here is always dark navy, so the title sets
+                  // its own white colour instead of following the theme (a
+                  // light-mode theme would otherwise paint it dark on dark).
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
                 ),
               ),
             ],
