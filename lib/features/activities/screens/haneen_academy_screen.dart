@@ -1251,6 +1251,7 @@ class _HaneenAcademyScreenState extends State<HaneenAcademyScreen> {
                 ),
               ),
               const SizedBox(height: 14),
+              const _EnglishLettersVideoBanner(),
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
@@ -1525,6 +1526,78 @@ class _HaneenAcademyScreenState extends State<HaneenAcademyScreen> {
           ),
         );
       },
+    );
+  }
+}
+
+
+/// Entry to the separate English-letters video section ("حروف إنجليزي").
+///
+/// The section is its own screen, not a tab and not mixed into the Arabic
+/// letters track, so a parent can see it is extra content and a child cannot
+/// confuse the two alphabets.
+class _EnglishLettersVideoBanner extends StatelessWidget {
+  const _EnglishLettersVideoBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          key: const ValueKey<String>('english_letters_banner'),
+          borderRadius: BorderRadius.circular(20),
+          onTap: () {
+            CalmVoiceService.instance.stopSpeaking();
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const EnglishLettersSectionScreen(),
+              ),
+            );
+          },
+          child: Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFF0E7490), Color(0xFF155E75)],
+              ),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                  color: const Color(0xFF22D3EE).withOpacity(0.6)),
+            ),
+            child: Row(
+              children: [
+                const Text('\u{1F170}\u{FE0F}', style: TextStyle(fontSize: 30)),
+                const SizedBox(width: 10),
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'حروف إنجليزي بالفيديو',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
+                      SizedBox(height: 3),
+                      Text(
+                        'قسم لوحده: ١٩ حرف، فيديو قصير لكل حرف',
+                        style: TextStyle(
+                            fontSize: 12, color: Color(0xFFCFFAFE)),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.play_circle_fill_rounded,
+                    color: Colors.white, size: 30),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

@@ -60,6 +60,9 @@ export 'features/home/widgets/cute_superhero_companion_banner.dart';
 export 'features/videos/services/smart_video_link_auto_importer.dart';
 export 'features/videos/screens/vertical_video_feed_player_screen.dart';
 export 'features/videos/widgets/vertical_video_feed_item_widget.dart';
+export 'features/letters/models/english_letter_media.dart';
+export 'features/letters/screens/english_letters_section_screen.dart';
+export 'features/letters/screens/english_letter_video_screen.dart';
 
 export 'features/pronunciation/models/pronunciation_evaluation.dart';
 export 'features/pronunciation/services/pronunciation_coach_service.dart';
