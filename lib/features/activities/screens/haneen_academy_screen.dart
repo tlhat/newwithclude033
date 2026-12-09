@@ -1157,6 +1157,7 @@ class _HaneenAcademyScreenState extends State<HaneenAcademyScreen> {
                 child: SmoothFreeTrialStatusBanner(account: account),
               ),
               const _ArabicLettersVideoBanner(),
+              const _EgyptianPhrasesVideoBanner(),
               const SizedBox(height: 14),
               Container(
                 padding: const EdgeInsets.all(16),
@@ -1660,6 +1661,74 @@ class _ArabicLettersVideoBanner extends StatelessWidget {
                         'الـ٢٨ حرف كلهم: اسم الحرف وكلمته بصوت مصري',
                         style: TextStyle(
                             fontSize: 12, color: Color(0xFFFFEDD5)),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.play_circle_fill_rounded,
+                    color: Colors.white, size: 30),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+
+/// Entry to the Egyptian-phrases video section ("جمل مصرية").
+class _EgyptianPhrasesVideoBanner extends StatelessWidget {
+  const _EgyptianPhrasesVideoBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          key: const ValueKey<String>('egyptian_phrases_banner'),
+          borderRadius: BorderRadius.circular(20),
+          onTap: () {
+            CalmVoiceService.instance.stopSpeaking();
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const EgyptianPhrasesSectionScreen(),
+              ),
+            );
+          },
+          child: Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFF065F46), Color(0xFF064E3B)],
+              ),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                  color: const Color(0xFF34D399).withOpacity(0.7)),
+            ),
+            child: Row(
+              children: [
+                const Text('\u{1F5E3}\u{FE0F}', style: TextStyle(fontSize: 28)),
+                const SizedBox(width: 10),
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'جمل مصرية بالفيديو',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
+                      SizedBox(height: 3),
+                      Text(
+                        '١٥ جملة من البيت: عايز ميّة، يلا ننام، صباح الخير',
+                        style: TextStyle(
+                            fontSize: 12, color: Color(0xFFD1FAE5)),
                       ),
                     ],
                   ),

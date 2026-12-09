@@ -1,0 +1,338 @@
+import 'package:flutter/material.dart' hide Text;
+import 'package:haneen_kids_vod/core/regional/dialect_text.dart';
+import 'package:haneen_kids_vod/core/safe_mode.dart';
+import 'package:haneen_kids_vod/core/services/calm_voice_service.dart';
+import 'package:haneen_kids_vod/features/phrases/models/egyptian_phrase_media.dart';
+import 'package:haneen_kids_vod/shared/widgets/kid_friendly_big_back_button.dart';
+import 'package:video_player/video_player.dart';
+
+/// Plays one Egyptian-phrase clip with the sentence held on screen.
+///
+/// The clip never writes the sentence, so the text stays pinned at the top for
+/// the whole clip. Same controls as the letters: autoplay, tap to pause,
+/// replay, previous and next phrase, and any narration or music the app was
+/// playing is stopped before the clip's own sound starts.
+class EgyptianPhraseVideoScreen extends StatefulWidget {
+  final List<EgyptianPhraseVideo> clips;
+  final int startIndex;
+
+  const EgyptianPhraseVideoScreen({
+    super.key,
+    required this.clips,
+    this.startIndex = 0,
+  });
+
+  @override
+  State<EgyptianPhraseVideoScreen> createState() =>
+      _EgyptianPhraseVideoScreenState();
+}
+
+class _EgyptianPhraseVideoScreenState extends State<EgyptianPhraseVideoScreen> {
+  late int _index;
+  VideoPlayerController? _ctrl;
+  bool _failed = false;
+  bool _unavailable = false;
+  bool _ended = false;
+  bool _playing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    SafeMode.risk();
+    CalmVoiceService.instance.stopAllAudioImmediatelyForParentalGate();
+    _index = widget.startIndex;
+    if (_index < 0 || _index >= widget.clips.length) _index = 0;
+    _load();
+  }
+
+  Future<void> _load() async {
+    _disposeController();
+    if (CalmVoiceService.isRunningInUnitTest) {
+      // No video codec in unit tests: show the Arabic fallback instead.
+      if (mounted) setState(() => _unavailable = true);
+      return;
+    }
+    final VideoPlayerController c =
+        VideoPlayerController.asset(widget.clips[_index].assetPath);
+    _ctrl = c;
+    c.addListener(_watch);
+    try {
+      await c.initialize();
+      if (!mounted || _ctrl != c) {
+        await c.dispose();
+        return;
+      }
+      if (c.value.hasError) {
+        setState(() => _failed = true);
+        return;
+      }
+      setState(() {
+        _ended = false;
+        _playing = true;
+      });
+      await c.play();
+    } catch (_) {
+      if (mounted && _ctrl == c) setState(() => _failed = true);
+    }
+  }
+
+  void _watch() {
+    final VideoPlayerController? c = _ctrl;
+    if (!mounted || c == null) return;
+    if (c.value.hasError) {
+      setState(() => _failed = true);
+      return;
+    }
+    final Duration dur = c.value.duration;
+    final bool ended = dur > Duration.zero && c.value.position >= dur;
+    if (ended != _ended || c.value.isPlaying != _playing) {
+      setState(() {
+        _ended = ended;
+        _playing = c.value.isPlaying;
+      });
+    }
+  }
+
+  Future<void> _togglePlay() async {
+    final VideoPlayerController? c = _ctrl;
+    if (c == null || !c.value.isInitialized || c.value.hasError) return;
+    if (_ended) {
+      await c.seekTo(Duration.zero);
+      await c.play();
+      return;
+    }
+    if (c.value.isPlaying) {
+      await c.pause();
+    } else {
+      await c.play();
+    }
+  }
+
+  Future<void> _replay() async {
+    final VideoPlayerController? c = _ctrl;
+    if (c == null || !c.value.isInitialized) return;
+    await c.seekTo(Duration.zero);
+    await c.play();
+  }
+
+  void _go(int delta) {
+    final int next = _index + delta;
+    if (next < 0 || next >= widget.clips.length) return;
+    setState(() {
+      _index = next;
+      _failed = false;
+      _unavailable = false;
+      _ended = false;
+    });
+    _load();
+  }
+
+  void _disposeController() {
+    final VideoPlayerController? old = _ctrl;
+    _ctrl = null;
+    if (old != null) {
+      old.removeListener(_watch);
+      old.dispose();
+    }
+  }
+
+  @override
+  void dispose() {
+    _disposeController();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final EgyptianPhraseVideo clip = widget.clips[_index];
+    final VideoPlayerController? c = _ctrl;
+    final bool ready =
+        c != null && c.value.isInitialized && !c.value.hasError && !_failed;
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        backgroundColor: Colors.black,
+        body: SafeArea(
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: _togglePlay,
+                  child: Center(child: _playerArea(clip, c, ready)),
+                ),
+              ),
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      KidFriendlyBigBackButton(
+                        label: 'رجوع',
+                        accentColor: const Color(0xFFF59E0B),
+                        onPressed: () => Navigator.maybePop(context),
+                      ),
+                      const SizedBox(width: 10),
+                      // The sentence is not on the video, so it stays here for
+                      // the whole clip.
+                      Flexible(
+                        child: Container(
+                          key: const ValueKey<String>('phrase_badge'),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 14, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: const Color(0xCC064E3B),
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                                color: const Color(0xFF34D399), width: 1.5),
+                          ),
+                          child: Text(
+                            clip.text,
+                            textAlign: TextAlign.center,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 19,
+                              height: 1.2,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: const Color(0x99000000),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          // Arabic wording, so the numbers read right to
+                          // left like the rest of the screen.
+                          '${_index + 1} من ${widget.clips.length}',
+                          style: const TextStyle(
+                              fontSize: 12, color: Colors.white70),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              Positioned(
+                bottom: 0,
+                left: 0,
+                right: 0,
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  color: const Color(0x66000000),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      _navButton(
+                        icon: Icons.skip_previous_rounded,
+                        label: 'اللي قبله',
+                        onTap: _index > 0 ? () => _go(-1) : null,
+                      ),
+                      _navButton(
+                        icon: Icons.replay_rounded,
+                        label: 'من الأول',
+                        onTap: ready ? _replay : null,
+                      ),
+                      _navButton(
+                        icon: Icons.skip_next_rounded,
+                        label: 'اللي بعده',
+                        onTap: _index < widget.clips.length - 1
+                            ? () => _go(1)
+                            : null,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _playerArea(
+      EgyptianPhraseVideo clip, VideoPlayerController? c, bool ready) {
+    if (_failed || _unavailable) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 28),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('🎬', style: TextStyle(fontSize: 46)),
+            const SizedBox(height: 10),
+            Text(
+              'فيديو «${clip.text}» مش بيتشغل على الجهاز ده دلوقتي.',
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
+            ),
+            const SizedBox(height: 6),
+            const Text(
+              'جرّب جملة تانية، ولو كل الفيديوهات مش شغالة قول لبابا أو ماما.',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 12, color: Colors.white70),
+            ),
+          ],
+        ),
+      );
+    }
+    if (!ready || c == null) {
+      return const CircularProgressIndicator(color: Colors.white);
+    }
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        AspectRatio(
+          aspectRatio: c.value.aspectRatio == 0 ? 9 / 16 : c.value.aspectRatio,
+          child: VideoPlayer(c),
+        ),
+        if (_ended)
+          const Icon(Icons.replay_circle_filled_rounded,
+              size: 84, color: Colors.white70)
+        else if (!_playing)
+          const Icon(Icons.play_circle_fill_rounded,
+              size: 84, color: Colors.white70),
+      ],
+    );
+  }
+
+  Widget _navButton({
+    required IconData icon,
+    required String label,
+    VoidCallback? onTap,
+  }) {
+    final bool enabled = onTap != null;
+    final Color color = enabled ? Colors.white : Colors.white24;
+    return TextButton(
+      onPressed: onTap,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, color: color, size: 32),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            style: TextStyle(
+                fontSize: 11, fontWeight: FontWeight.bold, color: color),
+          ),
+        ],
+      ),
+    );
+  }
+}
