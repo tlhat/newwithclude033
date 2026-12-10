@@ -179,7 +179,7 @@ class _VocabVideoScreenState extends State<VocabVideoScreen> {
                         onPressed: () => Navigator.maybePop(context),
                       ),
                       const SizedBox(width: 10),
-                      Flexible(child: _badge(clip)),
+                      Expanded(child: _badge(clip)),
                       const SizedBox(width: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(
@@ -210,23 +210,26 @@ class _VocabVideoScreenState extends State<VocabVideoScreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
-                      _navButton(
+                      Expanded(
+                          child: _navButton(
                         icon: Icons.skip_previous_rounded,
                         label: 'اللي قبله',
                         onTap: _index > 0 ? () => _go(-1) : null,
-                      ),
-                      _navButton(
+                      )),
+                      Expanded(
+                          child: _navButton(
                         icon: Icons.replay_rounded,
                         label: 'من الأول',
                         onTap: ready ? _replay : null,
-                      ),
-                      _navButton(
+                      )),
+                      Expanded(
+                          child: _navButton(
                         icon: Icons.skip_next_rounded,
                         label: 'اللي بعده',
                         onTap: _index < widget.clips.length - 1
                             ? () => _go(1)
                             : null,
-                      ),
+                      )),
                     ],
                   ),
                 ),
@@ -255,6 +258,8 @@ class _VocabVideoScreenState extends State<VocabVideoScreen> {
             Text(
               clip.pair,
               textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: const TextStyle(
                 fontSize: 22,
                 height: 1.15,
@@ -270,8 +275,7 @@ class _VocabVideoScreenState extends State<VocabVideoScreen> {
             style: TextStyle(
               fontSize: clip.pair.isEmpty ? 20 : 15,
               height: 1.2,
-              fontWeight:
-                  clip.pair.isEmpty ? FontWeight.bold : FontWeight.w600,
+              fontWeight: clip.pair.isEmpty ? FontWeight.bold : FontWeight.w600,
               color: clip.pair.isEmpty ? Colors.white : const Color(0xFFE2E8F0),
             ),
           ),
@@ -337,6 +341,11 @@ class _VocabVideoScreenState extends State<VocabVideoScreen> {
     final Color color = enabled ? Colors.white : Colors.white24;
     return TextButton(
       onPressed: onTap,
+      style: TextButton.styleFrom(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        minimumSize: const Size(0, 48),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

@@ -58,8 +58,8 @@ class ArabicLettersSectionScreen extends StatelessWidget {
                   colors: [Color(0xFF7C2D12), Color(0xFF9A3412)],
                 ),
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                    color: const Color(0xFFFB923C).withOpacity(0.6)),
+                border:
+                    Border.all(color: const Color(0xFFFB923C).withOpacity(0.6)),
               ),
               child: Row(
                 children: [
@@ -80,8 +80,8 @@ class ArabicLettersSectionScreen extends StatelessWidget {
                         SizedBox(height: 3),
                         Text(
                           'اضغط على الحرف، اسمع اسمه وكلمته، والحرف الكبير فاضل على الشاشة طول الفيديو.',
-                          style: TextStyle(
-                              fontSize: 12, color: Color(0xFFFFEDD5)),
+                          style:
+                              TextStyle(fontSize: 12, color: Color(0xFFFFEDD5)),
                         ),
                       ],
                     ),

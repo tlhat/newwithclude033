@@ -111,4 +111,26 @@ void main() {
     expect(find.descendant(of: badge, matching: find.text('قطة')),
         findsOneWidget);
   });
+
+  testWidgets('tiles fit a small phone without overflow',
+      (WidgetTester t) async {
+    // A real phone is about 360 logical pixels wide, far narrower than the
+    // tall test screen, so the pair and the word have to fit here too.
+    t.view.physicalSize = const Size(360, 800);
+    t.view.devicePixelRatio = 1.0;
+    addTearDown(t.view.resetPhysicalSize);
+    addTearDown(t.view.resetDevicePixelRatio);
+    await t.pumpWidget(const MaterialApp(home: MaddSectionScreen()));
+    await t.pump();
+    expect(t.takeException(), isNull);
+    await t.pumpWidget(const MaterialApp(home: ArabicWordsSectionScreen()));
+    await t.pump();
+    expect(t.takeException(), isNull);
+    // And the player badge has to fit as well.
+    await t.pumpWidget(const MaterialApp(home: MaddSectionScreen()));
+    await t.tap(find.byKey(const ValueKey<String>('madd_tile_madd_01_baa_baab')));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 400));
+    expect(t.takeException(), isNull);
+  });
 }

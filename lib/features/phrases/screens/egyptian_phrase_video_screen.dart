@@ -235,23 +235,26 @@ class _EgyptianPhraseVideoScreenState extends State<EgyptianPhraseVideoScreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
-                      _navButton(
+                      Expanded(
+                          child: _navButton(
                         icon: Icons.skip_previous_rounded,
                         label: 'اللي قبله',
                         onTap: _index > 0 ? () => _go(-1) : null,
-                      ),
-                      _navButton(
+                      )),
+                      Expanded(
+                          child: _navButton(
                         icon: Icons.replay_rounded,
                         label: 'من الأول',
                         onTap: ready ? _replay : null,
-                      ),
-                      _navButton(
+                      )),
+                      Expanded(
+                          child: _navButton(
                         icon: Icons.skip_next_rounded,
                         label: 'اللي بعده',
                         onTap: _index < widget.clips.length - 1
                             ? () => _go(1)
                             : null,
-                      ),
+                      )),
                     ],
                   ),
                 ),
@@ -321,6 +324,11 @@ class _EgyptianPhraseVideoScreenState extends State<EgyptianPhraseVideoScreen> {
     final Color color = enabled ? Colors.white : Colors.white24;
     return TextButton(
       onPressed: onTap,
+      style: TextButton.styleFrom(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        minimumSize: const Size(0, 48),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

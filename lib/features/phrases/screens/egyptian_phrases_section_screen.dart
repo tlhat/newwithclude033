@@ -58,8 +58,8 @@ class EgyptianPhrasesSectionScreen extends StatelessWidget {
                   colors: [Color(0xFF065F46), Color(0xFF064E3B)],
                 ),
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                    color: const Color(0xFF34D399).withOpacity(0.6)),
+                border:
+                    Border.all(color: const Color(0xFF34D399).withOpacity(0.6)),
               ),
               child: Row(
                 children: [
@@ -80,8 +80,8 @@ class EgyptianPhrasesSectionScreen extends StatelessWidget {
                         SizedBox(height: 3),
                         Text(
                           'الجملة بتتقال مرتين وبعدها «يلا قول معايا». خلي الطفل يردد وراها.',
-                          style: TextStyle(
-                              fontSize: 12, color: Color(0xFFD1FAE5)),
+                          style:
+                              TextStyle(fontSize: 12, color: Color(0xFFD1FAE5)),
                         ),
                       ],
                     ),

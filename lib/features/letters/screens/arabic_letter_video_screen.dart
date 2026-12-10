@@ -179,41 +179,51 @@ class _ArabicLetterVideoScreenState extends State<ArabicLetterVideoScreen> {
                       const SizedBox(width: 10),
                       // The letter stays visible for the whole clip, not only
                       // for the seconds where the video happens to draw it.
-                      Container(
-                        key: const ValueKey<String>('letter_badge'),
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: const Color(0xCC1E1B4B),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                              color: const Color(0xFFFBBF24), width: 1.5),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              clip.letter,
-                              style: const TextStyle(
-                                fontSize: 34,
-                                height: 1.1,
-                                fontWeight: FontWeight.w900,
-                                color: Colors.white,
+                      Expanded(
+                        child: Container(
+                          key: const ValueKey<String>('letter_badge'),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: const Color(0xCC1E1B4B),
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                                color: const Color(0xFFFBBF24), width: 1.5),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Flexible(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    clip.letter,
+                                    style: const TextStyle(
+                                      fontSize: 34,
+                                      height: 1.1,
+                                      fontWeight: FontWeight.w900,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ),
                               ),
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              clip.name,
-                              style: const TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFFFDE68A),
+                              const SizedBox(width: 8),
+                              Flexible(
+                                child: Text(
+                                  clip.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.bold,
+                                    color: Color(0xFFFDE68A),
+                                  ),
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
-                      const Spacer(),
                       Container(
                         padding: const EdgeInsets.symmetric(
                             horizontal: 10, vertical: 6),
@@ -244,23 +254,26 @@ class _ArabicLetterVideoScreenState extends State<ArabicLetterVideoScreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
-                      _navButton(
+                      Expanded(
+                          child: _navButton(
                         icon: Icons.skip_previous_rounded,
                         label: 'اللي قبله',
                         onTap: _index > 0 ? () => _go(-1) : null,
-                      ),
-                      _navButton(
+                      )),
+                      Expanded(
+                          child: _navButton(
                         icon: Icons.replay_rounded,
                         label: 'من الأول',
                         onTap: ready ? _replay : null,
-                      ),
-                      _navButton(
+                      )),
+                      Expanded(
+                          child: _navButton(
                         icon: Icons.skip_next_rounded,
                         label: 'اللي بعده',
                         onTap: _index < widget.clips.length - 1
                             ? () => _go(1)
                             : null,
-                      ),
+                      )),
                     ],
                   ),
                 ),
@@ -330,6 +343,11 @@ class _ArabicLetterVideoScreenState extends State<ArabicLetterVideoScreen> {
     final Color color = enabled ? Colors.white : Colors.white24;
     return TextButton(
       onPressed: onTap,
+      style: TextButton.styleFrom(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        minimumSize: const Size(0, 48),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

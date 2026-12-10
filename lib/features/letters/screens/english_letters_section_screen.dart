@@ -60,8 +60,8 @@ class EnglishLettersSectionScreen extends StatelessWidget {
                   colors: [Color(0xFF0E7490), Color(0xFF155E75)],
                 ),
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                    color: const Color(0xFF22D3EE).withOpacity(0.6)),
+                border:
+                    Border.all(color: const Color(0xFF22D3EE).withOpacity(0.6)),
               ),
               child: Row(
                 children: [
@@ -82,8 +82,8 @@ class EnglishLettersSectionScreen extends StatelessWidget {
                         SizedBox(height: 3),
                         Text(
                           'اضغط على الحرف يتفرج. القسم ده لوحده ومش مخلوط مع الحروف العربية.',
-                          style: TextStyle(
-                              fontSize: 12, color: Color(0xFFCFFAFE)),
+                          style:
+                              TextStyle(fontSize: 12, color: Color(0xFFCFFAFE)),
                         ),
                       ],
                     ),

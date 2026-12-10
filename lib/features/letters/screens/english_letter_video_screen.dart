@@ -84,8 +84,7 @@ class _EnglishLetterVideoScreenState extends State<EnglishLetterVideoScreen> {
       return;
     }
     final Duration dur = c.value.duration;
-    final bool ended =
-        dur > Duration.zero && c.value.position >= dur;
+    final bool ended = dur > Duration.zero && c.value.position >= dur;
     if (ended != _ended || c.value.isPlaying != _playing) {
       setState(() {
         _ended = ended;
@@ -224,29 +223,32 @@ class _EnglishLetterVideoScreenState extends State<EnglishLetterVideoScreen> {
                 left: 0,
                 right: 0,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 12, vertical: 10),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   color: const Color(0x66000000),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
-                      _navButton(
+                      Expanded(
+                          child: _navButton(
                         icon: Icons.skip_previous_rounded,
                         label: 'اللي قبله',
                         onTap: _index > 0 ? () => _go(-1) : null,
-                      ),
-                      _navButton(
+                      )),
+                      Expanded(
+                          child: _navButton(
                         icon: Icons.replay_rounded,
                         label: 'من الأول',
                         onTap: ready ? _replay : null,
-                      ),
-                      _navButton(
+                      )),
+                      Expanded(
+                          child: _navButton(
                         icon: Icons.skip_next_rounded,
                         label: 'اللي بعده',
                         onTap: _index < widget.clips.length - 1
                             ? () => _go(1)
                             : null,
-                      ),
+                      )),
                     ],
                   ),
                 ),
@@ -316,6 +318,11 @@ class _EnglishLetterVideoScreenState extends State<EnglishLetterVideoScreen> {
     final Color color = enabled ? Colors.white : Colors.white24;
     return TextButton(
       onPressed: onTap,
+      style: TextButton.styleFrom(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        minimumSize: const Size(0, 48),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
