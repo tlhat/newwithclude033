@@ -1158,6 +1158,8 @@ class _HaneenAcademyScreenState extends State<HaneenAcademyScreen> {
               ),
               const _ArabicLettersVideoBanner(),
               const _EgyptianPhrasesVideoBanner(),
+              const _MaddVideoBanner(),
+              const _ArabicWordsVideoBanner(),
               const SizedBox(height: 14),
               Container(
                 padding: const EdgeInsets.all(16),
@@ -1729,6 +1731,138 @@ class _EgyptianPhrasesVideoBanner extends StatelessWidget {
                         '١٥ جملة من البيت: عايز ميّة، يلا ننام، صباح الخير',
                         style: TextStyle(
                             fontSize: 12, color: Color(0xFFD1FAE5)),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.play_circle_fill_rounded,
+                    color: Colors.white, size: 30),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _MaddVideoBanner extends StatelessWidget {
+  const _MaddVideoBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          key: const ValueKey<String>('madd_banner'),
+          borderRadius: BorderRadius.circular(20),
+          onTap: () {
+            CalmVoiceService.instance.stopSpeaking();
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const MaddSectionScreen(),
+              ),
+            );
+          },
+          child: Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFF075985), Color(0xFF0C4A6E)],
+              ),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                  color: const Color(0xFF38BDF8).withOpacity(0.7)),
+            ),
+            child: Row(
+              children: [
+                const Text('\u{1F4D6}', style: TextStyle(fontSize: 28)),
+                const SizedBox(width: 10),
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'المدود بالفيديو',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
+                      SizedBox(height: 3),
+                      Text(
+                        '٣٠ مدة: با… باب، بو… بوم، بي… بيت',
+                        style: TextStyle(
+                            fontSize: 12, color: Color(0xFFE0F2FE)),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.play_circle_fill_rounded,
+                    color: Colors.white, size: 30),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ArabicWordsVideoBanner extends StatelessWidget {
+  const _ArabicWordsVideoBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          key: const ValueKey<String>('arabic_words_banner'),
+          borderRadius: BorderRadius.circular(20),
+          onTap: () {
+            CalmVoiceService.instance.stopSpeaking();
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const ArabicWordsSectionScreen(),
+              ),
+            );
+          },
+          child: Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFF92400E), Color(0xFF78350F)],
+              ),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                  color: const Color(0xFFFBBF24).withOpacity(0.7)),
+            ),
+            child: Row(
+              children: [
+                const Text('\u{1F9F8}', style: TextStyle(fontSize: 28)),
+                const SizedBox(width: 10),
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'كلمات بالفيديو',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
+                      SizedBox(height: 3),
+                      Text(
+                        '١٠ كلمات: قطة، كلب، أرنب، فيل',
+                        style: TextStyle(
+                            fontSize: 12, color: Color(0xFFFEF3C7)),
                       ),
                     ],
                   ),

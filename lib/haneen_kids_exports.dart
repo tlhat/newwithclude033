@@ -69,6 +69,9 @@ export 'features/letters/screens/arabic_letter_video_screen.dart';
 export 'features/letters/models/english_letter_media.dart';
 export 'features/letters/screens/english_letters_section_screen.dart';
 export 'features/letters/screens/english_letter_video_screen.dart';
+export 'features/vocab/models/vocab_clip.dart';
+export 'features/vocab/screens/vocab_section_screen.dart';
+export 'features/vocab/screens/vocab_video_screen.dart';
 
 export 'features/pronunciation/models/pronunciation_evaluation.dart';
 export 'features/pronunciation/services/pronunciation_coach_service.dart';
