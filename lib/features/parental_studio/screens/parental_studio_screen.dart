@@ -9,6 +9,7 @@ import 'package:haneen_kids_vod/features/kidlock/kid_lock_card.dart';
 import 'package:flutter/services.dart';
 import 'package:haneen_kids_vod/haneen_kids_exports.dart';
 import 'package:haneen_kids_vod/features/billing/plans_screen.dart';
+import 'package:haneen_kids_vod/features/subscriptions/widgets/parent_subscription_intro.dart';
 
 class ParentalStudioScreen extends StatefulWidget {
   final AppStateManager appState;
@@ -287,6 +288,19 @@ class _ParentalStudioScreenState extends State<ParentalStudioScreen>
                           style: TextStyle(fontSize: 10, color: Colors.white60)),
                       onTap: () => Navigator.of(context).push(MaterialPageRoute(
                           builder: (_) => const PlansScreen())),
+                    ),
+                    ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(Icons.card_giftcard_rounded,
+                          color: Color(0xFFF59E0B)),
+                      title: const Text('مزايا الاشتراك (رسالة الأهل)',
+                          style: TextStyle(fontSize: 13)),
+                      subtitle: const Text(
+                          'نفس الرسالة اللي بتظهر أول مرة، تقدر تقراها تاني',
+                          style: TextStyle(
+                              fontSize: 10, color: Colors.white60)),
+                      onTap: () => ParentSubscriptionIntro.show(context),
                     ),
                     Text(
                       '🛡️ ضوابط الأمان والخصوصية المستقلة لهذا الطفل:',

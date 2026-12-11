@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart' hide Text;
 import 'package:haneen_kids_vod/core/regional/dialect_text.dart';
+import 'package:haneen_kids_vod/features/home/path_sections.dart';
 import 'package:haneen_kids_vod/features/letters/models/arabic_letter_media.dart';
 import 'package:haneen_kids_vod/features/letters/screens/arabic_letter_video_screen.dart';
 import 'package:haneen_kids_vod/shared/widgets/kid_friendly_big_back_button.dart';
@@ -109,6 +110,7 @@ class ArabicLettersSectionScreen extends StatelessWidget {
                         builder: (_) => ArabicLetterVideoScreen(
                           clips: clips,
                           startIndex: i,
+                          pathSection: PathVideoSections.arabicLetters,
                         ),
                       ),
                     );

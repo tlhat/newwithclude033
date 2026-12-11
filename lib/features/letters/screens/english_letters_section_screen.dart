@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart' hide Text;
 import 'package:haneen_kids_vod/core/regional/dialect_text.dart';
+import 'package:haneen_kids_vod/features/home/path_sections.dart';
 import 'package:haneen_kids_vod/features/letters/models/english_letter_media.dart';
 import 'package:haneen_kids_vod/features/letters/screens/english_letter_video_screen.dart';
 import 'package:haneen_kids_vod/shared/widgets/kid_friendly_big_back_button.dart';
@@ -111,6 +112,7 @@ class EnglishLettersSectionScreen extends StatelessWidget {
                         builder: (_) => EnglishLetterVideoScreen(
                           clips: clips,
                           startIndex: i,
+                          pathSection: PathVideoSections.englishLetters,
                         ),
                       ),
                     );

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart' hide Text;
 import 'package:haneen_kids_vod/core/regional/dialect_text.dart';
+import 'package:haneen_kids_vod/features/home/path_sections.dart';
 import 'package:haneen_kids_vod/features/vocab/models/vocab_clip.dart';
 import 'package:haneen_kids_vod/features/vocab/screens/vocab_video_screen.dart';
 import 'package:haneen_kids_vod/shared/widgets/kid_friendly_big_back_button.dart';
@@ -21,6 +22,9 @@ class VocabSectionScreen extends StatelessWidget {
   final Color tileEnd;
   final String tileKeyPrefix;
 
+  /// Which "مساري" section this grid is, so a finished clip marks the step.
+  final String? pathSection;
+
   const VocabSectionScreen({
     super.key,
     required this.screenTitle,
@@ -34,6 +38,7 @@ class VocabSectionScreen extends StatelessWidget {
     required this.tileStart,
     required this.tileEnd,
     required this.tileKeyPrefix,
+    this.pathSection,
   });
 
   @override
@@ -133,6 +138,7 @@ class VocabSectionScreen extends StatelessWidget {
                           clips: clips,
                           startIndex: i,
                           accent: accent,
+                          pathSection: pathSection,
                         ),
                       ),
                     );
@@ -238,6 +244,7 @@ class MaddSectionScreen extends StatelessWidget {
       headerBody: 'با… باب، بو… بوم. الصوت مش بيقول المد في كل المقاطع، '
           'فالمد مكتوب فوق الكلمة.',
       clips: MaddCatalog.clips,
+      pathSection: PathVideoSections.madd,
       accent: Color(0xFF38BDF8),
       headerStart: Color(0xFF075985),
       headerEnd: Color(0xFF0C4A6E),
@@ -263,6 +270,7 @@ class ArabicWordsSectionScreen extends StatelessWidget {
       headerBody: 'قطة، كلب، أرنب، فيل… الكلمة مكتوبة على الكارت لأن الفيديو '
           'مش بينطقها كلها.',
       clips: ArabicWordsCatalog.clips,
+      pathSection: PathVideoSections.words,
       accent: Color(0xFFFBBF24),
       headerStart: Color(0xFF92400E),
       headerEnd: Color(0xFF78350F),

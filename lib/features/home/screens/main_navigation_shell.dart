@@ -8,6 +8,7 @@ import 'package:haneen_kids_vod/core/regional/dialect_text.dart';
 import 'package:haneen_kids_vod/features/kidlock/kid_lock.dart';
 import 'package:haneen_kids_vod/features/home/screens/entry_gate_screens.dart' show startForgotPin;
 import 'package:haneen_kids_vod/features/subscriptions/screens/subscriptions_tab.dart';
+import 'package:haneen_kids_vod/features/subscriptions/widgets/parent_subscription_intro.dart';
 import 'package:haneen_kids_vod/features/development/dev_cards.dart';
 import 'package:haneen_kids_vod/l10n/app_localizations.dart';
 import 'package:haneen_kids_vod/haneen_kids_exports.dart';
@@ -46,6 +47,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
     super.initState();
     SafeMode.risk();
     _loadPathBadge();
+    _maybeShowParentIntro();
     _currentIndex = widget.initialDestination.index;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) SectionIntroService.instance.playForTab(_currentIndex);
@@ -64,6 +66,16 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
           ),
         ));
       });
+    });
+  }
+
+  /// First open for this family: the parent reads once what the subscription
+  /// opens, with a button straight to the plans. Never for the child: it is
+  /// shown right after the parent PIN, and it carries no price.
+  void _maybeShowParentIntro() {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      await ParentSubscriptionIntro.maybeShowOnce(context);
     });
   }
 

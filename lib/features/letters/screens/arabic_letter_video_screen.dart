@@ -3,6 +3,7 @@ import 'package:haneen_kids_vod/core/regional/dialect_text.dart';
 import 'package:haneen_kids_vod/core/safe_mode.dart';
 import 'package:haneen_kids_vod/core/services/calm_voice_service.dart';
 import 'package:haneen_kids_vod/features/letters/models/arabic_letter_media.dart';
+import 'package:haneen_kids_vod/features/home/path_progress.dart';
 import 'package:haneen_kids_vod/shared/widgets/kid_friendly_big_back_button.dart';
 import 'package:video_player/video_player.dart';
 
@@ -16,10 +17,15 @@ class ArabicLetterVideoScreen extends StatefulWidget {
   final List<ArabicLetterVideo> clips;
   final int startIndex;
 
+  /// Set when the screen was opened from "مساري": a clip played to its
+  /// end marks that path step done.
+  final String? pathSection;
+
   const ArabicLetterVideoScreen({
     super.key,
     required this.clips,
     this.startIndex = 0,
+    this.pathSection,
   });
 
   @override
@@ -85,12 +91,20 @@ class _ArabicLetterVideoScreenState extends State<ArabicLetterVideoScreen> {
     }
     final Duration dur = c.value.duration;
     final bool ended = dur > Duration.zero && c.value.position >= dur;
+    if (ended && !_ended) _recordPathCompletion();
     if (ended != _ended || c.value.isPlaying != _playing) {
       setState(() {
         _ended = ended;
         _playing = c.value.isPlaying;
       });
     }
+  }
+
+  /// "مساري": the step counts only when a clip really plays to its end.
+  void _recordPathCompletion() {
+    final String? section = widget.pathSection;
+    if (section == null) return;
+    PathProgress.recordForActive(PathProgress.videoKind(section));
   }
 
   Future<void> _togglePlay() async {

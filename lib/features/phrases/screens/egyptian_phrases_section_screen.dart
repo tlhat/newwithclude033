@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart' hide Text;
 import 'package:haneen_kids_vod/core/regional/dialect_text.dart';
+import 'package:haneen_kids_vod/features/home/path_sections.dart';
 import 'package:haneen_kids_vod/features/phrases/models/egyptian_phrase_media.dart';
 import 'package:haneen_kids_vod/features/phrases/screens/egyptian_phrase_video_screen.dart';
 import 'package:haneen_kids_vod/shared/widgets/kid_friendly_big_back_button.dart';
@@ -109,6 +110,7 @@ class EgyptianPhrasesSectionScreen extends StatelessWidget {
                         builder: (_) => EgyptianPhraseVideoScreen(
                           clips: clips,
                           startIndex: i,
+                          pathSection: PathVideoSections.phrases,
                         ),
                       ),
                     );
