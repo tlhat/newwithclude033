@@ -135,3 +135,32 @@ class ParentSubscriptionIntro {
     );
   }
 }
+
+/// Wraps the main shell in the real app entry and shows the message above once,
+/// after the first frame.
+///
+/// It sits on the route that hands over to the shell, not inside the shell, so
+/// the message appears exactly once per family, right after the parent enters
+/// the PIN, and never again on later launches.
+class FirstRunParentMessageGate extends StatefulWidget {
+  final Widget child;
+  const FirstRunParentMessageGate({super.key, required this.child});
+
+  @override
+  State<FirstRunParentMessageGate> createState() =>
+      _FirstRunParentMessageGateState();
+}
+
+class _FirstRunParentMessageGateState extends State<FirstRunParentMessageGate> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      await ParentSubscriptionIntro.maybeShowOnce(context);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}

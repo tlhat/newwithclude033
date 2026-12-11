@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart' hide Text;
 import 'package:haneen_kids_vod/core/regional/dialect_text.dart';
 import 'package:haneen_kids_vod/features/home/screens/intro_video_screen.dart';
+import 'package:haneen_kids_vod/features/subscriptions/widgets/parent_subscription_intro.dart';
 import 'package:haneen_kids_vod/haneen_kids_exports.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -74,7 +75,9 @@ class _SplashRouterScreenState extends State<SplashRouterScreen> {
     if (widget.appState.childIntroPending) {
       return FastStartScreen(appState: widget.appState);
     }
-    return MainNavigationShell(appState: widget.appState);
+    return FirstRunParentMessageGate(
+      child: MainNavigationShell(appState: widget.appState),
+    );
   }
 }
 
