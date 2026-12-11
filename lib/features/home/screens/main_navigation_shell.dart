@@ -215,7 +215,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
           onExploreAcademy: () => _switchTo(MainNavDestination.academy),
         );
       case 5:
-        return const SubscriptionsTab();
+        return SubscriptionsTab(appState: widget.appState);
       case 6:
         return _ParentGatePage(onOpen: _openParentalGate);
       default:

@@ -38,10 +38,18 @@ class AppInitializer {
     } catch (_) {}
     PathProgress.activeChildIdProvider =
         () => appState.currentAccount?.activeChild.id;
+    // The content locks follow the real Google Play Billing state: a purchase
+    // or a restore opens the paid content, an expired subscription closes it.
+    BillingService.instance.addListener(syncEntitlementsFromBilling);
+    syncEntitlementsFromBilling();
     // Do not block start-up on the store.
     BillingService.instance.init();
     return appState;
   }
+
+  /// Mirrors the billing state into [Entitlements] for the locks.
+  static void syncEntitlementsFromBilling() =>
+      Entitlements.syncFrom(BillingService.instance.isSubscribed);
 
   static Future<void> initializeAndRun() async {
     final AppStateManager appState = await initializeAppState();

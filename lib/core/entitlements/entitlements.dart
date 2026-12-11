@@ -3,10 +3,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// What is free and what needs a subscription.
 ///
-/// There is NO billing here. [subscribed] is a local stub: it is false for
-/// everyone until a real purchase flow is wired (needs the owner's explicit
-/// OK). A parent-corner switch can flip it on the phone to test the
-/// unlocked view. Nothing is sent anywhere.
+/// [subscribed] follows the real Google Play Billing state (see
+/// `BillingService`): any of the four subscriptions opens the paid content, and
+/// the locks come back when the subscription ends or the local grace window
+/// runs out. `AppInitializer` connects the two; nothing here talks to the
+/// store by itself.
 class Entitlements {
   /// Academy: tier 1 (تمهيدي) lessons are free, higher tiers are paid.
   static const int freeAcademyMaxTier = 1;
@@ -17,19 +18,27 @@ class Entitlements {
   /// Brain games: the first N entries of the hub are free.
   static const int freeGameCount = 5;
 
-  static const String _kKey = 'entitlement_stub_subscribed';
+  /// The old on-device test switch ("فتح المحتوى المدفوع (تجريبي)").
+  /// The switch is gone from the app; this key is only wiped so a phone that
+  /// had it switched on does not stay unlocked.
+  static const String legacyTestSwitchKey = 'entitlement_stub_subscribed';
 
   static final ValueNotifier<bool> subscribed = ValueNotifier<bool>(false);
 
+  /// Startup: remove the old test switch. The billing state is applied by
+  /// [syncFrom] once Google Play answers.
   static Future<void> load() async {
-    final p = await SharedPreferences.getInstance();
-    subscribed.value = p.getBool(_kKey) ?? false;
+    try {
+      final SharedPreferences p = await SharedPreferences.getInstance();
+      if (p.containsKey(legacyTestSwitchKey)) {
+        await p.remove(legacyTestSwitchKey);
+      }
+    } catch (_) {}
   }
 
-  static Future<void> setStubSubscribed(bool v) async {
-    subscribed.value = v;
-    final p = await SharedPreferences.getInstance();
-    await p.setBool(_kKey, v);
+  /// Called whenever the billing state changes: purchase, restore, expiry.
+  static void syncFrom(bool isSubscribed) {
+    if (subscribed.value != isSubscribed) subscribed.value = isSubscribed;
   }
 
   static bool academyLessonLocked(int tierLevel) =>
