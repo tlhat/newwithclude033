@@ -3,9 +3,11 @@ import 'package:haneen_kids_vod/core/entitlements/entitlements.dart';
 import 'package:haneen_kids_vod/core/regional/dialect_text.dart';
 import 'package:haneen_kids_vod/core/security/parent_pin_gate.dart';
 import 'package:haneen_kids_vod/features/activities/models/academy_track_lesson_model.dart';
+import 'package:haneen_kids_vod/features/activities/models/interactive_educational_story_model.dart';
 import 'package:haneen_kids_vod/features/billing/billing_plans.dart';
 import 'package:haneen_kids_vod/features/billing/billing_service.dart';
 import 'package:haneen_kids_vod/features/billing/plans_screen.dart';
+import 'package:haneen_kids_vod/features/brain_games/games_catalog.dart';
 import 'package:haneen_kids_vod/shared/components/app_state_manager.dart';
 
 /// How many academy lessons the subscription opens: every lesson above the
@@ -30,6 +32,32 @@ String paidAcademyLessonsLine() {
   return 'دروس الأكاديمية: ${_arabicDigits(paidAcademyLessonCount())} درس'
       ' (المستويات $levelText)';
 }
+
+/// How many interactive stories the subscription opens: the whole academic
+/// catalog minus the free ones.
+int paidStoryCount() =>
+    AcademicStoriesRepository.defaultCatalog.length -
+    Entitlements.freeStoryCount;
+
+/// How many brain games the subscription opens: every card the games hub
+/// shows after the free ones.
+int paidGameCount() => paidBrainGameCount();
+
+/// The three paid-features lines, in the order the tab shows them.
+///
+/// Every number is computed from the catalog the app actually locks, so the
+/// text can never promise content that is not there.
+List<String> paidFeatureLines() => <String>[
+      '📚 ${paidAcademyLessonsLine()}',
+      '📖 القصص التفاعلية: ${_arabicDigits(paidStoryCount())} '
+          '${_countedWord(paidStoryCount(), 'قصة', 'قصص')}',
+      '🧠 ألعاب الذكاء: ${_arabicDigits(paidGameCount())} '
+          '${_countedWord(paidGameCount(), 'لعبة', 'ألعاب')}',
+    ];
+
+/// Arabic counts: 3 to 10 take the plural, everything else the singular.
+String _countedWord(int n, String singular, String plural) =>
+    n >= 3 && n <= 10 ? plural : singular;
 
 String _arabicDigits(int n) {
   const String western = '0123456789';
@@ -92,12 +120,19 @@ class SubscriptionsTab extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        on ? '✅ المحتوى المدفوع مفتوح' : '🔒 المحتوى المدفوع مقفول',
-                        style: const TextStyle(
-                            fontSize: 16, fontWeight: FontWeight.w800),
+                      const Text(
+                        'لمحة عن المحتوى المدفوع',
+                        style: TextStyle(
+                            fontSize: 17, fontWeight: FontWeight.w900),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 10),
+                      for (final String line in paidFeatureLines()) ...[
+                        Text(line,
+                            style:
+                                const TextStyle(fontSize: 14.5, height: 1.5)),
+                        const SizedBox(height: 6),
+                      ],
+                      const SizedBox(height: 2),
                       Text(
                         on
                             ? 'الاشتراك شغال على الجهاز ده، وكل القصص والألعاب والدروس مفتوحة.'
@@ -119,16 +154,6 @@ class SubscriptionsTab extends StatelessWidget {
                   'في الأكاديمية.',
                   style: const TextStyle(fontSize: 14, color: Colors.white70),
                 ),
-                const SizedBox(height: 16),
-                const Text('اللي بيفتح بالاشتراك',
-                    style:
-                        TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-                const SizedBox(height: 6),
-                Text(paidAcademyLessonsLine(),
-                    style: const TextStyle(fontSize: 14)),
-                const SizedBox(height: 4),
-                const Text('ألعاب الذكاء: كل الألعاب بعد أول ٥ ألعاب',
-                    style: TextStyle(fontSize: 14)),
                 const SizedBox(height: 22),
                 ElevatedButton.icon(
                   onPressed: () => _openPlans(context),

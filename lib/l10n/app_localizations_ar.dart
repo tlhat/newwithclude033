@@ -22,7 +22,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get navAcademy => 'أكاديمية حنين';
 
   @override
-  String get navGames => 'واحة اللعب والتعلم';
+  String get navGames => 'اللعب والتعلم';
 
   @override
   String get navAchievements => 'إنجازاتي';

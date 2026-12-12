@@ -125,7 +125,7 @@ abstract class AppLocalizations {
   /// No description provided for @navGames.
   ///
   /// In ar, this message translates to:
-  /// **'واحة اللعب والتعلم'**
+  /// **'اللعب والتعلم'**
   String get navGames;
 
   /// No description provided for @navAchievements.
