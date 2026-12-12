@@ -3,11 +3,46 @@ import 'package:haneen_kids_vod/core/entitlements/entitlements.dart';
 import 'package:haneen_kids_vod/core/regional/dialect_text.dart';
 import 'package:haneen_kids_vod/core/security/parent_pin_gate.dart';
 import 'package:haneen_kids_vod/features/activities/models/academy_track_lesson_model.dart';
-import 'package:haneen_kids_vod/features/activities/models/interactive_educational_story_model.dart';
 import 'package:haneen_kids_vod/features/billing/billing_plans.dart';
 import 'package:haneen_kids_vod/features/billing/billing_service.dart';
 import 'package:haneen_kids_vod/features/billing/plans_screen.dart';
 import 'package:haneen_kids_vod/shared/components/app_state_manager.dart';
+
+/// How many academy lessons the subscription opens: every lesson above the
+/// free tier.
+///
+/// Kept as a number on purpose: printing the lesson list itself ("$lessons")
+/// shows "Instance of 'AcademyTrackLessonModel'" instead of a count.
+int paidAcademyLessonCount() => kHaneenAcademyCurriculum
+    .where((AcademyTrackLessonModel l) =>
+        l.tierLevel > Entitlements.freeAcademyMaxTier)
+    .length;
+
+/// The paid-lessons line, with the real count and the real level numbers read
+/// from the curriculum: "دروس الأكاديمية: ١٥ درس (المستويات ٢ و٣ و٤)".
+String paidAcademyLessonsLine() {
+  final List<int> levels = <int>{
+    for (final AcademyTrackLessonModel l in kHaneenAcademyCurriculum)
+      if (l.tierLevel > Entitlements.freeAcademyMaxTier) l.tierLevel
+  }.toList()
+    ..sort();
+  final String levelText = levels.map(_arabicDigits).join(' و');
+  return 'دروس الأكاديمية: ${_arabicDigits(paidAcademyLessonCount())} درس'
+      ' (المستويات $levelText)';
+}
+
+String _arabicDigits(int n) {
+  const String western = '0123456789';
+  const String arabic = '٠١٢٣٤٥٦٧٨٩';
+  return n
+      .toString()
+      .split('')
+      .map((String c) {
+        final int i = western.indexOf(c);
+        return i < 0 ? c : arabic[i];
+      })
+      .join();
+}
 
 /// Top-level tab: what the subscription opens, and the parent-only way in.
 ///
@@ -17,11 +52,6 @@ import 'package:haneen_kids_vod/shared/components/app_state_manager.dart';
 class SubscriptionsTab extends StatelessWidget {
   final AppStateManager appState;
   const SubscriptionsTab({super.key, required this.appState});
-
-  static List<AcademyTrackLessonModel> get _paidLessons => [
-        for (final l in kHaneenAcademyCurriculum)
-          if (l.tierLevel > Entitlements.freeAcademyMaxTier) l
-      ];
 
   Future<void> _openPlans(BuildContext context) async {
     final bool ok = await askParentPin(context, appState,
@@ -35,9 +65,6 @@ class SubscriptionsTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final List<AcademyTrackLessonModel> paidLessons = _paidLessons;
-    final int paidStories =
-        kInteractiveOriginalStories.length - Entitlements.freeStoryCount;
     return Directionality(
       textDirection: TextDirection.rtl,
       child: SafeArea(
@@ -97,10 +124,7 @@ class SubscriptionsTab extends StatelessWidget {
                     style:
                         TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
                 const SizedBox(height: 6),
-                Text('دروس الأكاديمية: $paidLessons درس (المستويات ٢ و٣ و٤)',
-                    style: const TextStyle(fontSize: 14)),
-                const SizedBox(height: 4),
-                Text('القصص التفاعلية: $paidStories قصة',
+                Text(paidAcademyLessonsLine(),
                     style: const TextStyle(fontSize: 14)),
                 const SizedBox(height: 4),
                 const Text('ألعاب الذكاء: كل الألعاب بعد أول ٥ ألعاب',
